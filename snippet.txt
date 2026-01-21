@@ -1,0 +1,20 @@
+                {lists.length ? `${lists.length} listas` : 'Sin listas'}
+              </span>
+            </div>
+            <p
+              className="text-xs text-slate-400"
+              title={activeList?.description ?? undefined}
+            >
+              {activeList?.description ??
+                'Gestiona tus watchlists personalizadas para índices o acciones desde aquí.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1 md:pt-0">
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center text-sm font-semibold text-muted-foreground transition hover:text-primary disabled:opacity-50"
+              onClick={() => navigate(-1)}
+              disabled={!canNavigate || loading}
+              aria-label="Anterior watchlist"
+            >
+              &lsaquo;

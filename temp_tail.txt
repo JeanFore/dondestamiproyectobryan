@@ -1,0 +1,220 @@
+    const baseIndex = activeIndex >= 0 ? activeIndex : 0;
+    const nextIndex = (baseIndex + step + lists.length) % lists.length;
+    onActiveIdChange(lists[nextIndex].id); // 3. USA EL CALLBACK
+  };
+
+  const openCreateModal = () => setModalState({ open: true, mode: 'create' });
+  const openEditModal = () => {
+    if (activeList) {
+      setModalState({ open: true, mode: 'edit', initial: activeList });
+    }
+  };
+  const closeModal = () => setModalState({ open: false });
+
+  const mapDraftToService = (items: DraftItem[]): WatchlistDraftInstrument[] =>
+    items.map(item => ({
+      id: item.id,
+      symbol: item.symbol,
+      name: item.name,
+    }));
+
+  const handleModalConfirm = async (payload: ModalConfirmPayload) => {
+    if (modalState.open && modalState.mode === 'create') {
+      await createList(
+        payload.name,
+        payload.type,
+        mapDraftToService(payload.items),
+        payload.description,
+      );
+    } else if (modalState.open && modalState.mode === 'edit' && 'initial' in modalState) {
+      await updateList(
+        modalState.initial.id,
+        {
+          name: payload.name,
+          items: mapDraftToService(payload.items),
+          description: payload.description,
+        },
+      );
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!activeList) return;
+    const ok = window.confirm(`Eliminar la watchlist "${activeList.name}"?`);
+    if (!ok) return;
+    await deleteList(activeList.id);
+  };
+
+  useEffect(() => {
+    if (activeList) return;
+    if (lists.length > 0) {
+      onActiveIdChange(lists[0].id); // 4. USA EL CALLBACK AQUÍ TAMBIÉN
+    }
+  }, [lists, activeList, onActiveIdChange]);
+
+  const widgetKey = useMemo(() => {
+    const base = activeList?.id ?? 'none';
+    const sig = activeList?.items.map(item => item.symbol).join(',') ?? '';
+    const desc = activeList?.description ?? '';
+    return `${base}|${sig}|${desc}`;
+  }, [activeList?.id, activeList?.items, activeList?.description]);
+
+  return (
+    <section
+      className={clsx(
+        'w-full rounded-[28px] border border-white/5 bg-slate-950/60 text-slate-100 shadow-xl shadow-black/30 md:flex-1',
+        className,
+      )}
+    >
+      <header className="border-b border-white/5 px-4 py-3 md:px-6 md:py-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold leading-none text-white">
+                {activeList?.name ?? 'Mis watchlists'}
+              </h2>
+              {activeList && (
+                <span className="inline-flex items-center rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
+                  {activeList.type === 'stocks' ? 'Stocks' : 'Indices'}
+                </span>
+              )}
+              <div className="ml-auto flex items-center gap-2 md:ml-4">
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-200 transition hover:border-white/40 hover:text-white disabled:opacity-50"
+                  onClick={openEditModal}
+                  disabled={!activeList || loading}
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-dashed border-white/15 px-3 text-xs font-semibold text-slate-200 transition hover:border-white/40 hover:text-white disabled:opacity-50"
+                  onClick={openCreateModal}
+                  disabled={loading}
+                >
+                  + Lista
+                </button>
+                {activeList && (
+                  <button
+                    type="button"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-3 text-xs font-semibold text-red-300 transition hover:border-red-400 hover:bg-red-500/20 disabled:opacity-50"
+                    onClick={handleDelete}
+                    disabled={loading}
+                  >
+                    Eliminar
+                  </button>
+                )}
+              </div>
+            </div>
+            <p
+              className="text-xs text-slate-400"
+              title={activeList?.description ?? undefined}
+            >
+              {activeList?.description ??
+                'Gestiona tus watchlists personalizadas para índices o acciones desde aquí.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1 md:pt-0">
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center text-sm font-semibold text-muted-foreground transition hover:text-primary disabled:opacity-50"
+              onClick={() => navigate(-1)}
+              disabled={!canNavigate || loading}
+              aria-label="Anterior watchlist"
+            >
+              &lsaquo;
+            </button>
+            <div
+              className="flex flex-1 items-center gap-3 overflow-x-hidden py-1 scrollbar-none"
+              role="tablist"
+              aria-label="Watchlists"
+            >
+              {lists.map(list => {
+                const isActive = list.id === activeId;
+                return (
+                  <button
+                    key={list.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`watchlist-panel-${list.id}`}
+                    tabIndex={isActive ? 0 : -1}
+                    className={clsx(
+                      'flex-shrink-0 px-1 text-xs font-semibold tracking-wide uppercase transition border-b-2 border-transparent text-muted-foreground hover:text-primary',
+                      isActive ? 'border-primary text-primary' : '',
+                    )}
+                    onClick={() => onActiveIdChange(list.id)} // 5. USA EL CALLBACK AQUÍ TAMBIÉN
+                  >
+                    {list.name}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center text-sm font-semibold text-muted-foreground transition hover:text-primary disabled:opacity-50"
+              onClick={() => navigate(1)}
+              disabled={!canNavigate || loading}
+              aria-label="Siguiente watchlist"
+            >
+              &rsaquo;
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="flex flex-col gap-4 p-4 md:p-1">
+        {loading && (
+          <div className="text-[11px] text-muted-foreground">Sincronizando watchlists...</div>
+        )}
+        {error && (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+            {error}
+          </div>
+        )}
+
+        {!activeList ? (
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-center text-xs text-slate-300">
+                No hay watchlists creadas. Usa "+ Lista" para definir tu primera configuracion.
+              </div>
+            ) : (
+          <div className="space-y-4">
+            <div
+              id={`watchlist-panel-${activeList.id}`}
+              role="tabpanel"
+            >
+              {activeList.items.length === 0 ? (
+                <div className="space-y-2 p-4 text-xs text-muted-foreground">
+                  <p>Esta lista aun no tiene instrumentos. Empieza agregando tus simbolos favoritos.</p>
+                  <p className="text-[11px]">
+                    Usa el boton "+ Lista" para crear configuraciones y agrega simbolos en el modal.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1 p-1">
+                  <div className="h-[521px] w-full overflow-hidden rounded-[26px] border border-white/5 bg-slate-950/50">
+                    <MarketOverviewWidget
+                      key={widgetKey}
+                      title={activeList.name}
+                      type={activeList.type}
+                      items={activeList.items}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <WatchlistEditorModal
+        open={modalState.open}
+        mode={modalState.open ? modalState.mode : 'create'}
+        initial={modalState.open && modalState.mode === 'edit' ? modalState.initial : undefined}
+        onConfirm={handleModalConfirm}
+        onClose={closeModal}
+      />
+    </section>
+  );
+}

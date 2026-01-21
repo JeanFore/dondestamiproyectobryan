@@ -1,0 +1,103 @@
+/* ====== Namespace del Dashboard ====== */
+:where(.ibkr-dashboard){
+  --dash-surface: var(--card);
+  --dash-surface-foreground: var(--card-foreground);
+  --dash-border: var(--border);
+  --dash-ring: var(--ring);
+  --dash-muted: var(--muted);
+  --dash-muted-foreground: var(--muted-foreground);
+  --dash-primary: var(--primary);
+  --dash-primary-foreground: var(--primary-foreground);
+  --dash-radius: var(--radius-xl);
+}
+
+:where(.ibkr-dashboard){
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+  background: var(--dash-surface);
+  color: var(--dash-surface-foreground);
+}
+
+/* Header */
+:where(.ibkr-dashboard .dash-header){
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--dash-border);
+  backdrop-filter: saturate(1.1) blur(6px);
+  background: color-mix(in oklch, var(--dash-surface) 85%, transparent);
+}
+
+/* Grid del cuerpo */
+:where(.ibkr-dashboard .dash-body){
+  display: grid;
+  grid-template-columns: 280px 1fr;        /* sidebar + contenido */
+  gap: 1rem;
+  padding: 1rem;
+}
+
+/* Sidebar */
+:where(.ibkr-dashboard .dash-aside){
+  border-right: 1px solid var(--dash-border);
+  padding-right: 1rem;
+}
+
+/* Contenido principal */
+:where(.ibkr-dashboard .dash-main){
+  display: grid;
+  gap: 1rem;
+}
+
+/* Card base del Dashboard */
+:where(.ibkr-dashboard .dash-card){
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-surface);
+  box-shadow: 0 1px 0 0 oklch(0 0 0 / 4%);
+}
+
+:where(.ibkr-dashboard .dash-card-header){
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .75rem 1rem; border-bottom: 1px solid var(--dash-border);
+}
+
+:where(.ibkr-dashboard .dash-card-body){
+  padding: 1rem;
+}
+
+/* Píldoras */
+:where(.ibkr-dashboard .pill){
+  display: inline-flex; align-items: center; gap: .375rem;
+  height: 28px; padding: 0 .625rem; border-radius: 999px;
+  border: 1px solid var(--dash-border);
+  font-size: .8125rem; line-height: 1;
+}
+
+:where(.ibkr-dashboard .pill.success){ background: oklch(0.97 0 0); }
+:where(.ibkr-dashboard .pill.warn){ background: color-mix(in oklch, var(--destructive) 22%, white 78%); }
+:where(.ibkr-dashboard .pill.dot)::before{
+  content: ''; width: .5rem; height: .5rem; border-radius: 999px;
+  background: currentColor;
+}
+
+/* Ticker wrapper (altura mínima) */
+:where(.ibkr-dashboard .ticker-wrap){
+  min-height: 2.75rem;
+  overflow: hidden;
+  border-radius: calc(var(--dash-radius) - 4px);
+}
+
+/* Ocultar scrollbars pero permitir scroll */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE y Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;             /* Chrome, Safari y Opera */
+}
