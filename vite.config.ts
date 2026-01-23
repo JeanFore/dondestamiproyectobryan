@@ -11,8 +11,5 @@ export default defineConfig(({ mode }) => {
         '@': '/src',
       },
     },
-    build: {
-      outDir: 'out',
-    },
   };
 });

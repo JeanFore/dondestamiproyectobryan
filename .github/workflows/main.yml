@@ -26,8 +26,8 @@ jobs:
           npm run build
         # Esto ya corre: next build && node postbuild.js
 
-      - name: Show contents of /out
-        run: find out
+      - name: Show contents of /dist
+        run: find dist
 
       - name: Deploy to S3
         uses: jakejarvis/s3-sync-action@master
@@ -38,4 +38,4 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_REGION: us-east-2
-          SOURCE_DIR: out
+          SOURCE_DIR: dist
