@@ -34,7 +34,7 @@ export function DepositForm({ accounts, onSubmit, submitting }: Props) {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleChange = (field: keyof typeof defaultForm, value: string) => {
+  const handleChange = (field: keyof ReturnType<typeof createDefaultForm>, value: string) => {
     setForm(prev => ({ ...prev, [field]: value }));
   };
 

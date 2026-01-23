@@ -19,8 +19,8 @@ export type AccountPerformanceSummary = {
   leaderboard: AccountPerformanceRow[];
 };
 
-const sum = (values: Array<number | null | undefined>) =>
-  values.reduce((acc, value) => (Number.isFinite(value ?? NaN) ? acc + (value as number) : acc), 0);
+const sum = (values: Array<number | null | undefined>): number =>
+  values.reduce((acc: number, value) => (Number.isFinite(value ?? NaN) ? acc + (value as number) : acc), 0);
 
 export function useAccountPerformance(input: {
   accounts: Account[];

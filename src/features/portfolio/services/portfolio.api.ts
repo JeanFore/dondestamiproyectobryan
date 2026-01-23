@@ -477,7 +477,7 @@ export type PortfolioReportTotals = {
   marketValueTotal: number;
   unrealizedPnlTotalVsBasis: number;
   unrealizedPnlTotalVsStockCost: number;
-
+  possibleGrossTotal: number;
 };
 
 export type PortfolioReport = {
@@ -687,7 +687,7 @@ function mapReport(dto: PortfolioReportDto): PortfolioReport {
       marketValueTotal: dto.totals.market_value_total,
       unrealizedPnlTotalVsBasis: dto.totals.unrealized_pnl_total_vs_basis,
       unrealizedPnlTotalVsStockCost: dto.totals.unrealized_pnl_total_vs_stock_cost,
-
+      possibleGrossTotal: dto.totals.valor_libro_total + dto.totals.utilidad_potencial_total,
     },
     insights: mapReportInsights(dto.insights),
     freeForOptions: dto.free_for_options,
