@@ -31,11 +31,12 @@ const CARDS_DATA = [
 const CONFIG = {
   itemCount: 32, // 8 headers * 4 spacing
   starCount: 150,
-  zGap: 1500, // Increased from 800 to Give more "time" to read
-  camSpeed: 2.5,
+  zGap: 2500, // Even more spacing
+  camSpeed: 1.5, // Slower movement = more scroll needed
+  startOffset: 2500 // Start further back
 };
 
-const totalZ = CONFIG.itemCount * CONFIG.zGap;
+const totalZ = CONFIG.itemCount * CONFIG.zGap + CONFIG.startOffset;
 
 export default function DeveloperLandingPage() {
   const { token } = useAuth();
@@ -144,6 +145,19 @@ export default function DeveloperLandingPage() {
       const items = Array.from(world.children) as HTMLElement[];
       const cameraZ = scroll * CONFIG.camSpeed;
 
+      // Calculate Legacy Reveal Progress
+      // Legacy is at -CONFIG.startOffset.
+      // We want it to reveal as we approach from startOffset to (startOffset - 1000)?
+      // Actually, relZ starts at -startOffset (e.g. -1500).
+      // We want full reveal when relZ is around -500?
+      // window: -1500 to -500. Range 1000.
+      const legacyBaseZ = -CONFIG.startOffset;
+      const legacyRelZ = legacyBaseZ + cameraZ;
+      // Start reveal at -1500, end at -200.
+      const revealStart = -1500;
+      const revealEnd = -200;
+      const revealP = Math.max(0, Math.min(1, (legacyRelZ - revealStart) / (revealEnd - revealStart)));
+
       items.forEach((item) => {
         if (!item.classList.contains('item') && !item.classList.contains('star')) return;
 
@@ -183,13 +197,35 @@ export default function DeveloperLandingPage() {
           // Map -3000..0 to 0..1 alpha? Or just 1.
           // Let's fade them in from -4000 to -2000
           if (relZ < -2000) {
-            alpha = (relZ + 4000) / 2000;
+            alpha = (relZ + 3000) / 1000;
           } else {
             alpha = 1;
           }
         } else {
           // Too far
           alpha = 0;
+        }
+
+        // Special Logic: Typewriter for LEGACY
+        if (item.classList.contains('legacy-title-container')) {
+          // Find chars
+          const chars = item.querySelectorAll('.char');
+          const count = chars.length;
+          const visibleCount = Math.floor(revealP * count);
+
+          chars.forEach((char: any, idx) => {
+            char.style.opacity = idx < visibleCount ? '1' : '0.1'; // 0.1 for ghost effect or 0
+          });
+
+          // Ensure title itself is visible if in range
+          // alpha is managed by standard logic, but chars manage their own opacity relative to container
+        }
+
+        // Special Logic: Hide first group until legacy full
+        if (item.dataset.group === "0") {
+          if (revealP < 1) { // Not fully revealed
+            alpha = 0;
+          }
         }
 
         item.style.opacity = Math.max(0, Math.min(1, alpha)).toString();
@@ -227,14 +263,29 @@ export default function DeveloperLandingPage() {
     const items = [];
     for (let i = 0; i < CONFIG.itemCount; i++) {
       const isHeading = i % 4 === 0;
-      const baseZ = -i * CONFIG.zGap;
+      const baseZ = -i * CONFIG.zGap - CONFIG.startOffset;
       if (isHeading) {
         // Fix indexing to show all Headers in order
         const textIndex = Math.floor(i / 4) % BIG_TEXTS.length;
         const { text, color } = BIG_TEXTS[textIndex];
+
+        let content;
+        if (text === "LEGACY") {
+          // Typewriter structure
+          content = (
+            <div className="big-text legacy-title" style={{ "--header-color": color } as React.CSSProperties}>
+              {text.split('').map((char, ci) => (
+                <span key={ci} className="char" style={{ opacity: 0, transition: 'opacity 0.1s' }}>{char}</span>
+              ))}
+            </div>
+          );
+        } else {
+          content = <div className="big-text" style={{ "--header-color": color } as React.CSSProperties}>{text}</div>;
+        }
+
         items.push(
-          <div key={`text-${i}`} className="item" data-type="text" data-basez={baseZ} data-x={0} data-y={0} data-rot={0}>
-            <div className="big-text" style={{ "--header-color": color } as React.CSSProperties}>{text}</div>
+          <div key={`text-${i}`} className={`item ${text === "LEGACY" ? "legacy-title-container" : ""}`} data-type="text" data-basez={baseZ} data-x={0} data-y={0} data-rot={0}>
+            {content}
           </div>
         );
       } else {
@@ -243,9 +294,14 @@ export default function DeveloperLandingPage() {
         const x = Math.cos(angle) * (window.innerWidth * 0.3 || 400);
         const y = Math.sin(angle) * (window.innerHeight * 0.3 || 300);
         const rot = (Math.random() - 0.5) * 30;
+
+        // Group 0 are cards between LEGACY and WEALTH (i=1,2,3)
+        const isGroup0 = i < 4;
+
         items.push(
-          <div key={`card-${i}`} className="item" data-type="card" data-basez={baseZ} data-x={x} data-y={y} data-rot={rot} style={{ "--accent": cardData.color } as React.CSSProperties}>
+          <div key={`card-${i}`} className="item" data-group={isGroup0 ? "0" : "n"} data-type="card" data-basez={baseZ} data-x={x} data-y={y} data-rot={rot} style={{ "--accent": cardData.color } as React.CSSProperties}>
             <div className="card-glitch">
+
               <div className="card-header-glitch">
                 <span className="card-id" style={{ color: cardData.color }}>{cardData.id}</span>
                 <div className="w-2.5 h-2.5" style={{ backgroundColor: cardData.color }}></div>
