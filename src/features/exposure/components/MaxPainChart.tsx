@@ -82,7 +82,10 @@ export default function MaxPainChart({ data, currentMaxPain }: MaxPainChartProps
                                 borderRadius: '8px',
                                 color: '#fff'
                             }}
-                            formatter={(value: number) => [`$${value.toFixed(2)}M`, 'Intrinsic Value']}
+                            formatter={(value: any) => {
+                                if (value === undefined || value === null) return ['N/A', 'Intrinsic Value'];
+                                return [`$${Number(value).toFixed(2)}M`, 'Intrinsic Value'];
+                            }}
                         />
                         <ReferenceLine x={currentMaxPain} stroke="#fff" strokeDasharray="3 3" label={{ position: 'top', value: 'MAX PAIN', fill: '#fff', fontSize: 10 }} />
                         <Area
