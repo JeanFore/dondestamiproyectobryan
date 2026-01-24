@@ -172,7 +172,7 @@ export default function NetDriftChart({
                                 borderRadius: '8px',
                                 color: '#fff'
                             }}
-                            formatter={(value: any, name: string) => {
+                            formatter={(value: any, name: any) => {
                                 if (value === undefined || value === null) return ['N/A', name];
                                 if (name === 'Spot Price') return [`$${Number(value).toFixed(2)}`, name];
                                 return [`$${(Number(value) / 1000000).toFixed(2)}M`, name];
