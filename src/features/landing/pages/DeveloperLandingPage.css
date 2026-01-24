@@ -319,3 +319,47 @@
   width: 100%;
   z-index: -1;
 }
+
+/* --- BACKGROUND CANDLES --- */
+.scroll-candle-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* Ensure it is behind viewport (z-1) and HUD (z-20) */
+  pointer-events: none;
+  opacity: 0.4;
+  /* Global subtle opacity */
+  mix-blend-mode: screen;
+  /* Blend nicely with dark bg */
+}
+
+.bg-candle-item {
+  /* Position/Transition handled in JS */
+}
+
+.bg-candle-wick {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Centered wick */
+  width: 1px;
+  background: currentColor;
+}
+
+.bg-candle-body {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  width: 80%;
+  background: currentColor;
+}
+
+.bg-candle-bull {
+  color: #10b981;
+  /* Emerald */
+}
+
+.bg-candle-bear {
+  color: #ef4444;
+  /* Red */
+}

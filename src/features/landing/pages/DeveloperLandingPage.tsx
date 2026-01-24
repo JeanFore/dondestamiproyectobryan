@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState, useLayoutEffect } from 'react';
 import './DeveloperLandingPage.css';
 import Lenis from '@studio-freight/lenis';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/core/store/auth.slice';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ScrollCandleBackground, ScrollCandleBackgroundHandle } from '../components/ScrollCandleBackground';
 
 /* --- CONTENT MAPPING --- */
 const BIG_TEXTS = ["LEGACY", "WEALTH", "FUTURE", "CLAN", "ASSETS", "BUILD", "GROW", "EMPIRE"];
@@ -20,78 +20,23 @@ const CARDS_DATA = [
 
 
 const CONFIG = {
-  itemCount: 20,
+  itemCount: 32, // 8 headers * 4 spacing
   starCount: 150,
   zGap: 800,
   camSpeed: 2.5,
 };
 
-const loopSize = CONFIG.itemCount * CONFIG.zGap;
-
-// --- CHART DATA GENERATION ---
-const CHART_CANDLES = 300; // More history
-const generateMarketData = (count: number) => {
-  let price = 100;
-  const data = [];
-  const smaPeriod = 12;
-
-  for (let i = 0; i < count; i++) {
-    // Variable volatility to create "tight" and "wide" zones
-    const volatilityMode = Math.sin(i * 0.1) > 0 ? 3 : 0.5;
-    const change = (Math.random() - 0.5) * volatilityMode * 2;
-
-    const open = price;
-    const close = open + change;
-    const high = Math.max(open, close) + Math.random() * volatilityMode;
-    const low = Math.min(open, close) - Math.random() * volatilityMode;
-
-    price = close;
-    data.push({ open, close, high, low, sma: 0, vol: volatilityMode });
-  }
-
-  // Calculate SMA
-  for (let i = 0; i < count; i++) {
-    if (i < smaPeriod) {
-      data[i].sma = data[i].close;
-      continue;
-    }
-    const slice = data.slice(i - smaPeriod, i);
-    const sum = slice.reduce((a, b) => a + b.close, 0);
-    data[i].sma = sum / smaPeriod;
-  }
-
-  const allValues = data.flatMap(d => [d.high, d.low]);
-  const min = Math.min(...allValues);
-  const max = Math.max(...allValues);
-  const range = max - min;
-
-  return data.map(d => ({
-    ...d,
-    nOpen: (d.open - min) / range,
-    nClose: (d.close - min) / range,
-    nHigh: (d.high - min) / range,
-    nLow: (d.low - min) / range,
-    nSma: (d.sma - min) / range,
-    isBullish: d.close >= d.open
-  }));
-};
-
-const MARKET_DATA = generateMarketData(CHART_CANDLES);
+const totalZ = CONFIG.itemCount * CONFIG.zGap;
 
 export default function DeveloperLandingPage() {
   const { token } = useAuth();
   const worldRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<HTMLDivElement>(null);
-  const chartPathRef = useRef<SVGPathElement>(null);
+  const bgCandleRef = useRef<ScrollCandleBackgroundHandle>(null);
 
   const [hudState, setHudState] = useState({ fps: 60, velocity: 0, coord: 0 });
   const reqRef = useRef<number | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
-
-  // Use more slots for thinner look
-  const candleRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const VISIBLE_SLOTS = 100;
 
   const state = useRef({
     scroll: 0,
@@ -101,13 +46,18 @@ export default function DeveloperLandingPage() {
     mouseY: 0
   });
 
-  useEffect(() => {
+  // Init Lenis and Mouse
+  useLayoutEffect(() => {
     // --- INIT LENIS ---
     const lenis = new Lenis({
       smoothWheel: true,
       lerp: 0.08,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
+      // Allow infinite scroll downwards but we will clamp visual logic? 
+      // User said "terminar en EMPIRE", basically stop. 
+      // But usually we just let them scroll to bottom of page.
+      infinite: false,
     } as any);
     lenisRef.current = lenis;
 
@@ -129,7 +79,8 @@ export default function DeveloperLandingPage() {
     };
   }, []);
 
-  useEffect(() => {
+  // Animation Loop
+  useLayoutEffect(() => {
     const world = worldRef.current;
     const viewport = viewportRef.current;
     if (!world || !viewport) return;
@@ -149,88 +100,17 @@ export default function DeveloperLandingPage() {
       if (document.getElementById('vel-readout')) document.getElementById('vel-readout')!.innerText = Math.abs(state.current.velocity).toFixed(2);
       if (document.getElementById('coord')) document.getElementById('coord')!.innerText = state.current.scroll.toFixed(0);
 
-      // --- CHART ANIMATION ---
-      const loopScroll = (state.current.scroll % loopSize + loopSize) % loopSize;
-      const progress = loopScroll / loopSize;
+      // --- CHART ANIMATION (LINEAR) ---
+      // Map scroll directly to progress. 
+      // We want the chart to complete by the time we reach the end.
+      // Total scrollable height approx `totalZ / CONFIG.camSpeed`.
+      const maxScroll = totalZ / CONFIG.camSpeed;
+      const progress = Math.min(1, Math.max(0, state.current.scroll / maxScroll));
 
-      const currentIndex = Math.floor(progress * CHART_CANDLES);
-
-      let svgPathD = "";
-
-      // We iterate 0 to VISIBLE_SLOTS
-      for (let i = 0; i < VISIBLE_SLOTS; i++) {
-        const el = candleRefs.current[i];
-        if (!el) continue;
-
-        // Mapping: We want the chart to populate L->R.
-        // If currentIndex < VISIBLE_SLOTS, start from 0.
-        // If currentIndex > VISIBLE_SLOTS, we slide window.
-
-        let dataIndex;
-        if (currentIndex < VISIBLE_SLOTS) {
-          // Startup phase: Chart grows from left
-          dataIndex = i;
-          // Hide future slots
-          if (i > currentIndex) {
-            el.style.opacity = '0';
-            continue;
-          }
-        } else {
-          // Scrolling phase: Window moves
-          dataIndex = currentIndex - VISIBLE_SLOTS + i;
-        }
-
-        if (dataIndex < 0 || dataIndex >= MARKET_DATA.length) {
-          el.style.opacity = '0';
-          continue;
-        }
-
-        const d = MARKET_DATA[dataIndex];
-        el.style.opacity = '1';
-        el.className = `candle-item ${d.isBullish ? 'candle-bull' : 'candle-bear'}`;
-
-        const topPct = (1 - d.nHigh) * 100;
-        const rangePct = Math.max(0.5, (d.nHigh - d.nLow) * 100); // at least 0.5% height
-
-        el.style.top = `${topPct}%`;
-        el.style.height = `${rangePct}%`;
-
-        // Variable Spacing/Width Simulation
-        // We add deterministic jitter based on index to simulate "hand-drawn" or "glitch" spacing
-        const jitter = (Math.sin(dataIndex * 132.1) * 0.3); // +/- 0.3% shift
-        const widthVar = 0.4 + (Math.cos(dataIndex * 43.2) * 0.1); // variable width factor
-
-        const baseLeft = (i / VISIBLE_SLOTS) * 100;
-        el.style.left = `${baseLeft + jitter}%`;
-        el.style.width = `${(1 / VISIBLE_SLOTS) * 100 * widthVar}%`;
-
-        // Body
-        const body = el.querySelector('.candle-body') as HTMLElement;
-        if (body) {
-          const range = d.nHigh - d.nLow;
-          if (range === 0) {
-            body.style.top = '0';
-            body.style.height = '1px';
-          } else {
-            const bodyTop = (d.nHigh - Math.max(d.nOpen, d.nClose)) / range;
-            const bodyHeight = Math.abs(d.nOpen - d.nClose) / range;
-
-            body.style.top = `${bodyTop * 100}%`;
-            body.style.height = `${Math.max(10, bodyHeight * 100)}%`; // Min body height
-          }
-        }
-
-        // SVG Point - align with candle center
-        const svgX = baseLeft + jitter + ((1 / VISIBLE_SLOTS) * 100 * widthVar * 0.5);
-        const svgY = (1 - d.nSma) * 100;
-        if (svgPathD === "") svgPathD = `M ${svgX} ${svgY}`;
-        else svgPathD += ` L ${svgX} ${svgY}`;
+      // Update background candles
+      if (bgCandleRef.current) {
+        bgCandleRef.current.update(progress);
       }
-
-      if (chartPathRef.current) {
-        chartPathRef.current.setAttribute("d", svgPathD);
-      }
-
 
       // --- 3D SCENE TRANSFORMS ---
       const vel = state.current.velocity;
@@ -250,21 +130,50 @@ export default function DeveloperLandingPage() {
         const y = parseFloat(item.dataset.y || "0");
         const rot = parseFloat(item.dataset.rot || "0");
 
+        // Linear Z logic: Items are placed at baseZ (negative values).
+        // Camera moves forward (cameraZ increases).
+        // relZ = baseZ + cameraZ.
+        // If relZ is 0, item is at camera.
+        // If relZ > 1000, item is behind camera (gone).
+
         let relZ = baseZ + cameraZ;
-        const modC = loopSize;
-        let vizZ = ((relZ % modC) + modC) % modC;
-        if (vizZ > 500) vizZ -= modC;
 
-        let alpha = 1;
-        if (vizZ < -3000) alpha = 0;
-        else if (vizZ < -2000) alpha = (vizZ + 3000) / 1000;
-        if (vizZ > 100 && type !== 'star') alpha = 1 - ((vizZ - 100) / 400);
-        if (alpha < 0) alpha = 0;
+        // Visibility Logic
+        // Fade in as they approach (from deep Z)
+        // Fade out as they pass camera
 
-        item.style.opacity = alpha.toString();
+        let alpha = 0;
 
+        // Distance from camera (0)
+        // Far away items (e.g. -3000) should be visible?
+        // Standard fog: 
+        // if relZ < -2000 -> fade out
+
+        if (relZ > 500) {
+          // Behind camera
+          alpha = 0;
+        } else if (relZ > 0) {
+          // Passing camera
+          alpha = 1 - (relZ / 500);
+        } else if (relZ > -3000) {
+          // In view
+          // Map -3000..0 to 0..1 alpha? Or just 1.
+          // Let's fade them in from -4000 to -2000
+          if (relZ < -2000) {
+            alpha = (relZ + 4000) / 2000;
+          } else {
+            alpha = 1;
+          }
+        } else {
+          // Too far
+          alpha = 0;
+        }
+
+        item.style.opacity = Math.max(0, Math.min(1, alpha)).toString();
+
+        // Only transform visible items
         if (alpha > 0) {
-          let trans = `translate3d(${x}px, ${y}px, ${vizZ}px)`;
+          let trans = `translate3d(${x}px, ${y}px, ${relZ}px)`;
           if (type === 'star') {
             const stretch = Math.max(1, Math.min(1 + Math.abs(vel) * 0.1, 10));
             trans += ` scale3d(1, 1, ${stretch})`;
@@ -297,7 +206,9 @@ export default function DeveloperLandingPage() {
       const isHeading = i % 4 === 0;
       const baseZ = -i * CONFIG.zGap;
       if (isHeading) {
-        const text = BIG_TEXTS[i % BIG_TEXTS.length];
+        // Fix indexing to show all Headers in order
+        const textIndex = Math.floor(i / 4) % BIG_TEXTS.length;
+        const text = BIG_TEXTS[textIndex];
         items.push(
           <div key={`text-${i}`} className="item" data-type="text" data-basez={baseZ} data-x={0} data-y={0} data-rot={0}>
             <div className="big-text">{text}</div>
@@ -335,7 +246,7 @@ export default function DeveloperLandingPage() {
   const renderStars = () => {
     const stars = [];
     for (let i = 0; i < CONFIG.starCount; i++) {
-      const baseZ = -Math.random() * loopSize;
+      const baseZ = -Math.random() * totalZ;
       stars.push(<div key={`star-${i}`} className="star" data-type="star" data-basez={baseZ} data-x={(Math.random() - 0.5) * 3000} data-y={(Math.random() - 0.5) * 3000} />);
     }
     return stars;
@@ -343,30 +254,18 @@ export default function DeveloperLandingPage() {
 
   return (
     <div className="brutal-landing-root">
+      {/* Background Candles */}
+      <ScrollCandleBackground ref={bgCandleRef} />
+
       <div className="hud">
         <div className="hud-top">
           <span>SYS.READY</span>
-
-          <div className="candle-container" ref={chartRef}>
-            <svg className="ma-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-              <path ref={chartPathRef} className="ma-path" d="" />
-            </svg>
-            <div className="candle-wrapper">
-              {Array.from({ length: VISIBLE_SLOTS }).map((_, i) => (
-                <div key={i} ref={el => { candleRefs.current[i] = el; }} className="candle-item">
-                  <div className="candle-wick"></div>
-                  <div className="candle-body"></div>
-                </div>
-              ))}
-            </div>
-          </div>
-
+          {/* Old chart removed */}
         </div>
-        <div className="center-nav">SCROLL VELOCITY // <strong id="vel-readout">0.00</strong></div>
         <div className="hud-bottom">
-          <span>COORD: <strong id="coord">0</strong></span>
+          <span>&copy; 2025 RIGHTS RESERVED</span>
           <div className="hud-line"></div>
-          <span>VER 2.0.4 [LEGACY]</span>
+          <span>DEVELOPED BY ADRIFTDESIGNCOL</span>
         </div>
       </div>
 
