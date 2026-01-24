@@ -6,7 +6,16 @@ import { useAuth } from '@/core/store/auth.slice';
 import { ScrollCandleBackground, ScrollCandleBackgroundHandle } from '../components/ScrollCandleBackground';
 
 /* --- CONTENT MAPPING --- */
-const BIG_TEXTS = ["LEGACY", "WEALTH", "FUTURE", "CLAN", "ASSETS", "BUILD", "GROW", "EMPIRE"];
+const BIG_TEXTS = [
+  { text: "LEGACY", color: "#e2e8f0" },
+  { text: "WEALTH", color: "#fbbf24" },
+  { text: "FUTURE", color: "#06b6d4" },
+  { text: "CLAN", color: "#f87171" },
+  { text: "ASSETS", color: "#10b981" },
+  { text: "BUILD", color: "#f59e0b" },
+  { text: "GROW", color: "#84cc16" },
+  { text: "EMPIRE", color: "#8b5cf6" }
+];
 
 const CARDS_DATA = [
   { title: "THE SEED", id: "STG-01", desc: "Learning basics. Gamified savings & financial literacy. Ages 6-12.", meta: "FOUNDATION", color: "#10b981" },
@@ -22,7 +31,7 @@ const CARDS_DATA = [
 const CONFIG = {
   itemCount: 32, // 8 headers * 4 spacing
   starCount: 150,
-  zGap: 800,
+  zGap: 1500, // Increased from 800 to Give more "time" to read
   camSpeed: 2.5,
 };
 
@@ -222,10 +231,10 @@ export default function DeveloperLandingPage() {
       if (isHeading) {
         // Fix indexing to show all Headers in order
         const textIndex = Math.floor(i / 4) % BIG_TEXTS.length;
-        const text = BIG_TEXTS[textIndex];
+        const { text, color } = BIG_TEXTS[textIndex];
         items.push(
           <div key={`text-${i}`} className="item" data-type="text" data-basez={baseZ} data-x={0} data-y={0} data-rot={0}>
-            <div className="big-text">{text}</div>
+            <div className="big-text" style={{ "--header-color": color } as React.CSSProperties}>{text}</div>
           </div>
         );
       } else {

@@ -294,13 +294,15 @@
   font-size: 15vw;
   font-weight: 800;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.15);
+  -webkit-text-stroke: 2px var(--header-color, rgba(255, 255, 255, 0.15));
   text-transform: uppercase;
   white-space: nowrap;
   transform: translate(-50%, -50%);
   pointer-events: none;
   letter-spacing: -0.5rem;
   mix-blend-mode: overlay;
+  text-shadow: 0 0 30px var(--header-color, transparent);
+  opacity: 0.8;
 }
 
 /* --- PARTICLES --- */
