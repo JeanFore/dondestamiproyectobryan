@@ -67,7 +67,7 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(179, 8, 8, 0);
   border-radius: 4px;
 }
 
@@ -106,12 +106,12 @@
 
 /* Colors */
 .candle-bull {
-  color: var(--accent-2);
+  color: #09bc09;
   /* Emerald */
 }
 
 .candle-bear {
-  color: var(--accent);
+  color: #d10722;
   /* Cyan */
 }
 

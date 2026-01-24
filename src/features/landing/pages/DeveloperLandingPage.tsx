@@ -18,6 +18,7 @@ const CARDS_DATA = [
   { title: "JOIN US", id: "CTA-00", desc: "Ready to Mint Your Legacy? Spots limited for Alpha Cohort.", meta: "WAITLIST", isCta: true, color: "#22d3ee" }
 ];
 
+
 const CONFIG = {
   itemCount: 20,
   starCount: 150,
@@ -28,30 +29,30 @@ const CONFIG = {
 const loopSize = CONFIG.itemCount * CONFIG.zGap;
 
 // --- CHART DATA GENERATION ---
-const CHART_CANDLES = 120; // Enough for a nice history
+const CHART_CANDLES = 300; // More history
 const generateMarketData = (count: number) => {
   let price = 100;
   const data = [];
-  const smaPeriod = 10;
+  const smaPeriod = 12;
 
   for (let i = 0; i < count; i++) {
-    const volatility = 2; // +/- 2%
-    const change = (Math.random() - 0.5) * volatility * 2;
+    // Variable volatility to create "tight" and "wide" zones
+    const volatilityMode = Math.sin(i * 0.1) > 0 ? 3 : 0.5;
+    const change = (Math.random() - 0.5) * volatilityMode * 2;
+
     const open = price;
     const close = open + change;
-    const high = Math.max(open, close) + Math.random() * volatility;
-    const low = Math.min(open, close) - Math.random() * volatility;
+    const high = Math.max(open, close) + Math.random() * volatilityMode;
+    const low = Math.min(open, close) - Math.random() * volatilityMode;
 
-    // update price for next candle
     price = close;
-
-    data.push({ open, close, high, low, sma: 0 });
+    data.push({ open, close, high, low, sma: 0, vol: volatilityMode });
   }
 
   // Calculate SMA
   for (let i = 0; i < count; i++) {
     if (i < smaPeriod) {
-      data[i].sma = data[i].close; // fallback
+      data[i].sma = data[i].close;
       continue;
     }
     const slice = data.slice(i - smaPeriod, i);
@@ -59,7 +60,6 @@ const generateMarketData = (count: number) => {
     data[i].sma = sum / smaPeriod;
   }
 
-  // Normalize for rendering (0-1 range based on global min/max)
   const allValues = data.flatMap(d => [d.high, d.low]);
   const min = Math.min(...allValues);
   const max = Math.max(...allValues);
@@ -89,8 +89,9 @@ export default function DeveloperLandingPage() {
   const reqRef = useRef<number | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Refs for candle DOM elements
+  // Use more slots for thinner look
   const candleRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const VISIBLE_SLOTS = 100;
 
   const state = useRef({
     scroll: 0,
@@ -149,31 +150,35 @@ export default function DeveloperLandingPage() {
       if (document.getElementById('coord')) document.getElementById('coord')!.innerText = state.current.scroll.toFixed(0);
 
       // --- CHART ANIMATION ---
-      // We want the chart to advance. 
-      // Let's assume the full loopSize maps to the full chart. 
-      // Visible window is ~50 candles.
       const loopScroll = (state.current.scroll % loopSize + loopSize) % loopSize;
       const progress = loopScroll / loopSize;
 
-      // Index of the "current" candle (rightmost visible)
-      // When progress is 0 -> index 0. When progress is 1 -> index MAX.
       const currentIndex = Math.floor(progress * CHART_CANDLES);
-      const visibleCount = 60; // Number of candles visible in the container
-
-      // We rendered 'visibleCount' DOM elements.
-      // We just need to update their internal style based on MARKET_DATA[dataIndex].
 
       let svgPathD = "";
 
-      for (let i = 0; i < visibleCount; i++) {
+      // We iterate 0 to VISIBLE_SLOTS
+      for (let i = 0; i < VISIBLE_SLOTS; i++) {
         const el = candleRefs.current[i];
         if (!el) continue;
 
-        // Which data point does this slot represent?
-        // Slot 0 is left, Slot Max is right.
-        // Rightmost slot (visibleCount-1) should be 'currentIndex'.
-        // So slot i represents: currentIndex - (visibleCount - 1) + i
-        const dataIndex = currentIndex - (visibleCount - 1) + i;
+        // Mapping: We want the chart to populate L->R.
+        // If currentIndex < VISIBLE_SLOTS, start from 0.
+        // If currentIndex > VISIBLE_SLOTS, we slide window.
+
+        let dataIndex;
+        if (currentIndex < VISIBLE_SLOTS) {
+          // Startup phase: Chart grows from left
+          dataIndex = i;
+          // Hide future slots
+          if (i > currentIndex) {
+            el.style.opacity = '0';
+            continue;
+          }
+        } else {
+          // Scrolling phase: Window moves
+          dataIndex = currentIndex - VISIBLE_SLOTS + i;
+        }
 
         if (dataIndex < 0 || dataIndex >= MARKET_DATA.length) {
           el.style.opacity = '0';
@@ -184,27 +189,24 @@ export default function DeveloperLandingPage() {
         el.style.opacity = '1';
         el.className = `candle-item ${d.isBullish ? 'candle-bull' : 'candle-bear'}`;
 
-        // Position vertically using nHigh/nLow
-        // Height of container ~40px.
-        // Top position % = (1 - nHigh) * 100 in typical math, but CSS top starts from 0.
-        // Let's say nHigh=1 is top=0%. nLow=0 is top=100%.
         const topPct = (1 - d.nHigh) * 100;
-        const rangePct = (d.nHigh - d.nLow) * 100;
+        const rangePct = Math.max(0.5, (d.nHigh - d.nLow) * 100); // at least 0.5% height
 
         el.style.top = `${topPct}%`;
-        el.style.height = `${Math.max(1, rangePct)}%`;
-        el.style.left = `${(i / visibleCount) * 100}%`;
-        el.style.width = `${(1 / visibleCount) * 100 * 0.65}%`; // gap
+        el.style.height = `${rangePct}%`;
 
-        // Body (Inner Div)
+        // Variable Spacing/Width Simulation
+        // We add deterministic jitter based on index to simulate "hand-drawn" or "glitch" spacing
+        const jitter = (Math.sin(dataIndex * 132.1) * 0.3); // +/- 0.3% shift
+        const widthVar = 0.4 + (Math.cos(dataIndex * 43.2) * 0.1); // variable width factor
+
+        const baseLeft = (i / VISIBLE_SLOTS) * 100;
+        el.style.left = `${baseLeft + jitter}%`;
+        el.style.width = `${(1 / VISIBLE_SLOTS) * 100 * widthVar}%`;
+
+        // Body
         const body = el.querySelector('.candle-body') as HTMLElement;
-        // Wick is handled by CSS height 100% relative to el? No, el is High-Low.
-        // Wick should be height 100% width 1px centered.
-
         if (body) {
-          // Body relative to el (which IS the High-Low range)
-          // nOpen and nClose are within [nLow, nHigh]
-          // bodyTop relative to el high: (nHigh - max(open, close)) / (nHigh - nLow)
           const range = d.nHigh - d.nLow;
           if (range === 0) {
             body.style.top = '0';
@@ -214,13 +216,13 @@ export default function DeveloperLandingPage() {
             const bodyHeight = Math.abs(d.nOpen - d.nClose) / range;
 
             body.style.top = `${bodyTop * 100}%`;
-            body.style.height = `${Math.max(5, bodyHeight * 100)}%`; // Min height for visibility
+            body.style.height = `${Math.max(10, bodyHeight * 100)}%`; // Min body height
           }
         }
 
-        // SVG Point
-        const svgX = (i / visibleCount) * 100; // percent
-        const svgY = (1 - d.nSma) * 100; // percent inverse
+        // SVG Point - align with candle center
+        const svgX = baseLeft + jitter + ((1 / VISIBLE_SLOTS) * 100 * widthVar * 0.5);
+        const svgY = (1 - d.nSma) * 100;
         if (svgPathD === "") svgPathD = `M ${svgX} ${svgY}`;
         else svgPathD += ` L ${svgX} ${svgY}`;
       }
@@ -350,7 +352,7 @@ export default function DeveloperLandingPage() {
               <path ref={chartPathRef} className="ma-path" d="" />
             </svg>
             <div className="candle-wrapper">
-              {Array.from({ length: 60 }).map((_, i) => (
+              {Array.from({ length: VISIBLE_SLOTS }).map((_, i) => (
                 <div key={i} ref={el => { candleRefs.current[i] = el; }} className="candle-item">
                   <div className="candle-wick"></div>
                   <div className="candle-body"></div>
@@ -359,7 +361,6 @@ export default function DeveloperLandingPage() {
             </div>
           </div>
 
-          <span>FPS: <strong id="fps">60</strong></span>
         </div>
         <div className="center-nav">SCROLL VELOCITY // <strong id="vel-readout">0.00</strong></div>
         <div className="hud-bottom">
