@@ -112,6 +112,20 @@ export default function DeveloperLandingPage() {
         bgCandleRef.current.update(progress);
       }
 
+      // Update HUD Status
+      const statusEl = document.getElementById('sys-status');
+      if (statusEl) {
+        if (progress >= 0.99) {
+          statusEl.innerText = "READY TO ENTER ECOSYSTEM";
+          statusEl.style.color = "#10b981"; // Green
+          statusEl.style.textShadow = "0 0 10px rgba(16, 185, 129, 0.5)";
+        } else {
+          statusEl.innerText = `SYSTEM INITIALIZING... [${(progress * 100).toFixed(0)}%]`;
+          statusEl.style.color = "inherit";
+          statusEl.style.textShadow = "none";
+        }
+      }
+
       // --- 3D SCENE TRANSFORMS ---
       const vel = state.current.velocity;
       const { mouseX, mouseY, scroll } = state.current;
@@ -259,11 +273,11 @@ export default function DeveloperLandingPage() {
 
       <div className="hud">
         <div className="hud-top">
-          <span>SYS.READY</span>
+          <span id="sys-status">SYS.READY</span>
           {/* Old chart removed */}
         </div>
         <div className="hud-bottom">
-          <span>&copy; 2025 RIGHTS RESERVED</span>
+          <span>&copy; 2026 RIGHTS RESERVED</span>
           <div className="hud-line"></div>
           <span>DEVELOPED BY ADRIFTDESIGNCOL</span>
         </div>
