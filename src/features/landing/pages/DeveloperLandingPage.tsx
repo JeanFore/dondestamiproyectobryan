@@ -1,9 +1,10 @@
-import { useRef, useState, useLayoutEffect } from 'react';
+import { useRef, useState, useLayoutEffect, useMemo } from 'react';
 import './DeveloperLandingPage.css';
 import Lenis from '@studio-freight/lenis';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/core/store/auth.slice';
 import { ScrollCandleBackground, ScrollCandleBackgroundHandle } from '../components/ScrollCandleBackground';
+import AuthTerminal from '../components/AuthTerminal';
 
 /* --- CONTENT MAPPING --- */
 const BIG_TEXTS = [
@@ -14,7 +15,8 @@ const BIG_TEXTS = [
   { text: "ASSETS", color: "#10b981" },
   { text: "BUILD", color: "#f59e0b" },
   { text: "GROW", color: "#84cc16" },
-  { text: "EMPIRE", color: "#8b5cf6" }
+  { text: "EMPIRE", color: "#8b5cf6" },
+  { text: "ACCESS", color: "#22d3ee" } // Login/Register
 ];
 
 const CARDS_DATA = [
@@ -29,7 +31,7 @@ const CARDS_DATA = [
 
 
 const CONFIG = {
-  itemCount: 32, // 8 headers * 4 spacing
+  itemCount: 36, // 9 headers * 4 spacing
   starCount: 150,
   zGap: 2500, // Even more spacing
   camSpeed: 1.5, // Slower movement = more scroll needed
@@ -115,7 +117,24 @@ export default function DeveloperLandingPage() {
       // We want the chart to complete by the time we reach the end.
       // Total scrollable height approx `totalZ / CONFIG.camSpeed`.
       const maxScroll = totalZ / CONFIG.camSpeed;
-      const progress = Math.min(1, Math.max(0, state.current.scroll / maxScroll));
+
+      // Stop scroll exactly at the Access Terminal
+      // Terminal index is 34.
+      // Terminal BaseZ = -(34 * CONFIG.zGap) - CONFIG.startOffset.
+      // We want Terminal to be at Z = -100 (slightly in front)
+      // relZ = baseZ + cameraZ => -100 = baseZ + cameraZ => cameraZ = -100 - baseZ
+      // cameraZ = scroll * camSpeed => scroll = (-100 - baseZ) / camSpeed
+      const terminalIndex = 34;
+      const terminalBaseZ = -(terminalIndex * CONFIG.zGap) - CONFIG.startOffset;
+      const stopScrollVal = (-100 - terminalBaseZ) / CONFIG.camSpeed;
+
+      // Clamp scroll for visual transforms
+      // Allow a bit of overscroll but clamp the camera? 
+      // User says "ahi termina el scroll".
+      const effectiveScroll = Math.min(state.current.scroll, stopScrollVal);
+
+      // Clamp progress to 1
+      const progress = Math.min(1, Math.max(0, effectiveScroll / maxScroll));
 
       // Update background candles
       if (bgCandleRef.current) {
@@ -126,9 +145,9 @@ export default function DeveloperLandingPage() {
       const statusEl = document.getElementById('sys-status');
       if (statusEl) {
         if (progress >= 0.99) {
-          statusEl.innerText = "READY TO ENTER ECOSYSTEM";
-          statusEl.style.color = "#10b981"; // Green
-          statusEl.style.textShadow = "0 0 10px rgba(16, 185, 129, 0.5)";
+          statusEl.innerText = "ACCESS_CONTROL_REQUIRED";
+          statusEl.style.color = "#22d3ee"; // Cyan
+          statusEl.style.textShadow = "0 0 10px rgba(34, 211, 238, 0.5)";
         } else {
           statusEl.innerText = `SYSTEM INITIALIZING... [${(progress * 100).toFixed(0)}%]`;
           statusEl.style.color = "inherit";
@@ -138,12 +157,15 @@ export default function DeveloperLandingPage() {
 
       // --- 3D SCENE TRANSFORMS ---
       const vel = state.current.velocity;
-      const { mouseX, mouseY, scroll } = state.current;
-      world.style.transform = `rotateX(${mouseY * 5 - vel * 0.5}deg) rotateY(${mouseX * 5}deg)`;
+      const { mouseX, mouseY } = state.current; // use effectiveScroll
+      // Reduce rotation effect when near end to help clicking
+      const rotInfluence = Math.max(0, 1 - (progress * 1.5));
+
+      world.style.transform = `rotateX(${mouseY * 5 * rotInfluence - vel * 0.5 * rotInfluence}deg) rotateY(${mouseX * 5 * rotInfluence}deg)`;
       viewport.style.perspective = `${1000 - Math.min(Math.abs(vel) * 10, 600)}px`;
 
       const items = Array.from(world.children) as HTMLElement[];
-      const cameraZ = scroll * CONFIG.camSpeed;
+      const cameraZ = effectiveScroll * CONFIG.camSpeed;
 
       // Calculate Legacy Reveal Progress
       // Legacy is at -CONFIG.startOffset.
@@ -186,12 +208,26 @@ export default function DeveloperLandingPage() {
         // Standard fog: 
         // if relZ < -2000 -> fade out
 
+        // Default: no pointer events to prevent ghost clicks
+        item.style.pointerEvents = 'none';
+
         if (relZ > 500) {
           // Behind camera
           alpha = 0;
+          // SPECIAL CASE: Auth Terminal should NOT disappear if we are effectively "at the end"
+          // but technically if it's > 500 it's gone.
+          // However, user wants it to stay.
+          if (type === 'auth') {
+            // Keep it visible as long as possible? 
+            // If we scroll past it, it's gone.
+            // We probably want to make it stick? 
+            // For now, let's just extend the visible range.
+            if (relZ < 1000) alpha = 1;
+          }
         } else if (relZ > 0) {
           // Passing camera
           alpha = 1 - (relZ / 500);
+          if (type === 'auth') alpha = 1; // Don't fade auth
         } else if (relZ > -3000) {
           // In view
           // Map -3000..0 to 0..1 alpha? Or just 1.
@@ -202,7 +238,6 @@ export default function DeveloperLandingPage() {
             alpha = 1;
           }
         } else {
-          // Too far
           alpha = 0;
         }
 
@@ -216,9 +251,6 @@ export default function DeveloperLandingPage() {
           chars.forEach((char: any, idx) => {
             char.style.opacity = idx < visibleCount ? '1' : '0.1'; // 0.1 for ghost effect or 0
           });
-
-          // Ensure title itself is visible if in range
-          // alpha is managed by standard logic, but chars manage their own opacity relative to container
         }
 
         // Special Logic: Hide first group until legacy full
@@ -226,6 +258,16 @@ export default function DeveloperLandingPage() {
           if (revealP < 1) { // Not fully revealed
             alpha = 0;
           }
+        }
+
+        // Auth Terminal fade prevention logic (remains)
+        if (type === 'auth' && relZ > -1000 && relZ < 800) {
+          alpha = 1;
+        }
+
+        // Enable pointer events ONLY if visible and interactive type
+        if (alpha > 0.5 && (type === 'auth' || type === 'card')) {
+          item.style.pointerEvents = 'auto';
         }
 
         item.style.opacity = Math.max(0, Math.min(1, alpha)).toString();
@@ -244,6 +286,9 @@ export default function DeveloperLandingPage() {
             } else {
               item.style.textShadow = 'none';
             }
+          } else if (type === 'auth') {
+            // Stable transform for auth, no rotation
+            trans = `translate3d(0px, 0px, ${relZ}px)`;
           } else {
             const t = time * 0.001;
             trans += ` rotateZ(${rot}deg) rotateY(${Math.sin(t + x) * 10}deg)`;
@@ -289,7 +334,27 @@ export default function DeveloperLandingPage() {
           </div>
         );
       } else {
+        // Normal card logic
         const cardData = CARDS_DATA[i % CARDS_DATA.length];
+
+        // Special Case: Auth Section (Index > 32)
+        // ACCESS header is at 32.
+        // We have slots 33, 34, 35.
+        // Place Terminal at 34.
+        if (i > 32) {
+          if (i === 34) {
+            items.push(
+              <div key={`auth-${i}`} className="item" data-type="auth" data-basez={baseZ} data-x={0} data-y={0} data-rot={0} style={{ zIndex: 100 }}>
+                <AuthTerminal />
+              </div>
+            );
+          }
+          // Skip others in this block to keep it clean, or add floaters?
+          // Let's just skip to focus on the Terminal.
+          continue;
+        }
+
+        // Normal Cards
         const angle = (i / CONFIG.itemCount) * Math.PI * 6;
         const x = Math.cos(angle) * (window.innerWidth * 0.3 || 400);
         const y = Math.sin(angle) * (window.innerHeight * 0.3 || 300);
@@ -331,6 +396,15 @@ export default function DeveloperLandingPage() {
     return stars;
   };
 
+  // Calculate exact scroll height needed
+  const terminalIndex = 34;
+  const terminalBaseZ = -(terminalIndex * CONFIG.zGap) - CONFIG.startOffset;
+  // We want to stop when CameraZ reaches approx (-terminalBaseZ - 100)
+  // CameraZ = scroll * camSpeed
+  const requiredScroll = (-terminalBaseZ - 100) / CONFIG.camSpeed;
+  // Total page height = viewport + scrollable distance
+  const proxyHeight = typeof window !== 'undefined' ? requiredScroll + window.innerHeight : 50000;
+
   return (
     <div className="brutal-landing-root">
       {/* Background Candles */}
@@ -339,7 +413,6 @@ export default function DeveloperLandingPage() {
       <div className="hud">
         <div className="hud-top">
           <span id="sys-status">SYS.READY</span>
-          {/* Old chart removed */}
         </div>
         <div className="hud-bottom">
           <span>&copy; 2026 RIGHTS RESERVED</span>
@@ -354,7 +427,7 @@ export default function DeveloperLandingPage() {
           {renderStars()}
         </div>
       </div>
-      <div className="scroll-proxy"></div>
+      <div className="scroll-proxy" style={{ height: `${proxyHeight}px` }}></div>
     </div>
   );
 }

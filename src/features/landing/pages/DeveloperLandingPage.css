@@ -316,8 +316,7 @@
 
 /* --- SCROLL PROXY --- */
 .scroll-proxy {
-  height: 10000vh;
-  /* Massive scroll area */
+  /* Height set via JS */
   width: 100%;
   z-index: -1;
 }
