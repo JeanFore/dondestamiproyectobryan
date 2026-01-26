@@ -394,20 +394,10 @@ export default function DeveloperLandingPage() {
                 )}
 
                 {/* Status Bar */}
-                <div className="flex justify-between px-6 pt-2 pb-1 text-[10px] items-center text-white/50 font-mono relative z-10">
-                  <span>9:41</span>
-                  <div className="flex gap-1">
-                    <span className="w-3 h-3 bg-white/20 rounded-full"></span>
-                    <span className="w-3 h-3 bg-white/20 rounded-full"></span>
-                  </div>
-                </div>
+                {/* Status Bar: Clean */}
 
                 {/* Content */}
                 <div className="flex-1 flex flex-col p-6 pt-4 relative z-10">
-                  <div className="mb-4 flex items-center justify-between">
-                    <span className="font-mono text-xs tracking-wider" style={{ color: cardData.color }}>SYS.{cardData.meta}</span>
-                    <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: cardData.color }}></div>
-                  </div>
 
                   <div className="w-10 h-10 rounded-full flex items-center justify-center border border-white/10 mb-4" style={{ backgroundColor: `${cardData.color}20`, backdropFilter: 'blur(4px)' }}>
                     <span className="font-mono font-bold" style={{ color: cardData.color }}>{(i % 9) + 1}</span>
@@ -420,12 +410,7 @@ export default function DeveloperLandingPage() {
                     <Link to={token ? "/dashboard" : "/login"} className="mt-auto w-full py-3 rounded-xl text-slate-950 font-bold text-center text-xs hover:opacity-90 transition-opacity" style={{ backgroundColor: cardData.color }}>
                       {token ? "ENTER SYSTEM" : "INITIALIZE"}
                     </Link>
-                  ) : (
-                    <div className="mt-auto pt-4 border-t border-white/10 flex justify-between text-[10px] text-white/40 font-mono">
-                      <span>ID: {cardData.id}</span>
-                      <span>{(Math.random() * 100).toFixed(1)} MB</span>
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
 

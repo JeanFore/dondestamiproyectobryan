@@ -23,20 +23,11 @@ export default function AuthTerminal() {
             {/* Screen Content */}
             <div className="mobile-screen relative">
                 {/* Status Bar Mockup */}
-                <div className="flex justify-between px-6 pt-2 pb-1 text-[10px] items-center text-white/50 font-mono">
-                    <span>9:41</span>
-                    <div className="flex gap-1">
-                        <span className="w-3 h-3 bg-white/20 rounded-full"></span>
-                        <span className="w-3 h-3 bg-white/20 rounded-full"></span>
-                    </div>
-                </div>
+                {/* Status Bar: Clean */}
 
                 {/* App Content */}
                 <div className="flex-1 flex flex-col p-6 pt-8">
-                    <div className="mb-6 flex items-center justify-between">
-                        <span className="font-mono text-cyan-400 text-xs tracking-wider">SYS.ACCESS</span>
-                        <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
-                    </div>
+
 
                     <div className="flex border-b border-white/10 mb-8" onClick={(e) => e.stopPropagation()}>
                         <button

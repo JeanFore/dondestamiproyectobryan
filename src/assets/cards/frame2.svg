@@ -1,0 +1,230 @@
+<!-- To adjust dimensions, change the 'width' and 'height' attributes in the <svg> tag below. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 541 1024" preserveAspectRatio="none" fill="none">
+  <defs>
+    <!-- Neon palette -->
+    <linearGradient id="strokeGrad" x1="60" y1="40" x2="500" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#37BEE8"/>
+      <stop offset="0.45" stop-color="#6EFCFF"/>
+      <stop offset="1" stop-color="#2AA9D6"/>
+    </linearGradient>
+
+    <linearGradient id="panelGrad" x1="120" y1="260" x2="420" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B3D56" stop-opacity="0.25"/>
+      <stop offset="0.5" stop-color="#06283A" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#041C29" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <linearGradient id="hdrGrad" x1="120" y1="90" x2="420" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E4B66" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#06283A" stop-opacity="0.20"/>
+    </linearGradient>
+
+    <!-- Glow -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="b"/>
+      <feColorMatrix in="b" type="matrix"
+        values="0 0 0 0 0.20
+                0 0 0 0 0.92
+                0 0 0 0 1.00
+                0 0 0 0.85 0" result="g"/>
+      <feMerge>
+        <feMergeNode in="g"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feColorMatrix in="b" type="matrix"
+        values="0 0 0 0 0.20
+                0 0 0 0 0.80
+                0 0 0 0 1.00
+                0 0 0 0.65 0" result="g"/>
+      <feMerge>
+        <feMergeNode in="g"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Small dots pattern (subtle HUD noise) -->
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.9" fill="#6EFCFF" opacity="0.12"/>
+      <circle cx="12" cy="9" r="0.7" fill="#6EFCFF" opacity="0.08"/>
+      <circle cx="7" cy="15" r="0.6" fill="#6EFCFF" opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <!-- =========================
+       OUTER FRAME (3 strokes)
+       ========================= -->
+  <g filter="glow">
+    <!-- Main silhouette (sci-fi stepped frame) -->
+    <path id="frame"
+      d="
+        M 110 62
+        L 165 62
+        L 186 42
+        L 355 42
+        L 376 62
+        L 431 62
+        Q 482 62 482 113
+        L 482 255
+        L 503 276
+        L 503 748
+        L 482 769
+        L 482 911
+        Q 482 962 431 962
+        L 376 962
+        L 355 982
+        L 186 982
+        L 165 962
+        L 110 962
+        Q 59 962 59 911
+        L 59 769
+        L 38 748
+        L 38 276
+        L 59 255
+        L 59 113
+        Q 59 62 110 62
+        Z"
+      fill="none" stroke="url(#strokeGrad)" stroke-width="6" stroke-linejoin="round"/>
+
+    <!-- Inner parallel line -->
+    <path
+      d="
+        M 118 78
+        L 160 78
+        L 182 56
+        L 359 56
+        L 381 78
+        L 423 78
+        Q 466 78 466 121
+        L 466 261
+        L 486 281
+        L 486 743
+        L 466 763
+        L 466 903
+        Q 466 946 423 946
+        L 381 946
+        L 359 968
+        L 182 968
+        L 160 946
+        L 118 946
+        Q 75 946 75 903
+        L 75 763
+        L 55 743
+        L 55 281
+        L 75 261
+        L 75 121
+        Q 75 78 118 78
+        Z"
+      fill="none" stroke="url(#strokeGrad)" stroke-opacity="0.85" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- Faint third line -->
+    <path
+      d="
+        M 124 92
+        L 156 92
+        L 179 69
+        L 362 69
+        L 385 92
+        L 417 92
+        Q 452 92 452 127
+        L 452 267
+        L 471 286
+        L 471 738
+        L 452 757
+        L 452 897
+        Q 452 932 417 932
+        L 385 932
+        L 362 955
+        L 179 955
+        L 156 932
+        L 124 932
+        Q 89 932 89 897
+        L 89 757
+        L 70 738
+        L 70 286
+        L 89 267
+        L 89 127
+        Q 89 92 124 92
+        Z"
+      fill="none" stroke="#6EFCFF" stroke-opacity="0.28" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+
+  <!-- =========================
+       INNER PANEL
+       ========================= -->
+  <g filter="softGlow">
+    <rect x="108" y="250" width="325" height="650" rx="18" fill="url(#panelGrad)" stroke="#6EFCFF" stroke-opacity="0.20"/>
+    <rect x="118" y="262" width="305" height="626" rx="16" fill="url(#dots)" opacity="0.35"/>
+  </g>
+
+  <!-- =========================
+       HEADER BAR + CIRCLES
+       ========================= -->
+  <g filter="glow">
+    <!-- header base -->
+    <path
+      d="M 120 105
+         L 421 105
+         L 441 125
+         L 441 230
+         L 421 250
+         L 120 250
+         L 100 230
+         L 100 125
+         Z"
+      fill="url(#hdrGrad)" stroke="url(#strokeGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- inner header line -->
+    <path
+      d="M 128 118
+         L 413 118
+         L 429 134
+         L 429 221
+         L 413 237
+         L 128 237
+         L 112 221
+         L 112 134
+         Z"
+      fill="none" stroke="#6EFCFF" stroke-opacity="0.35" stroke-width="1.2"/>
+
+    <!-- left circle module -->
+    <circle cx="190" cy="177" r="60" fill="rgba(5,25,38,0.35)" stroke="url(#strokeGrad)" stroke-width="3"/>
+    <circle cx="190" cy="177" r="47" fill="rgba(30,210,255,0.10)" stroke="#6EFCFF" stroke-opacity="0.30" stroke-width="1.2"/>
+
+    <!-- right circle module -->
+    <circle cx="350" cy="177" r="54" fill="rgba(5,25,38,0.35)" stroke="url(#strokeGrad)" stroke-width="3"/>
+    <circle cx="350" cy="177" r="42" fill="rgba(30,210,255,0.08)" stroke="#6EFCFF" stroke-opacity="0.30" stroke-width="1.2"/>
+
+    <!-- small “circuit” accents -->
+    <g opacity="0.75">
+      <path d="M112 156 H150 M112 168 H140 M112 180 H146" stroke="#6EFCFF" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+      <path d="M430 156 H392 M430 168 H402 M430 180 H396" stroke="#6EFCFF" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+
+      <rect x="123" y="198" width="18" height="6" fill="#6EFCFF" opacity="0.18"/>
+      <rect x="400" y="198" width="18" height="6" fill="#6EFCFF" opacity="0.18"/>
+    </g>
+
+    <!-- label on right circle -->
+    <text x="350" y="181"
+      font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial"
+      font-size="14"
+      fill="#D9FFFF"
+      text-anchor="middle"
+      opacity="0.92"
+      style="letter-spacing:0.8px">XP FALTANTE</text>
+  </g>
+
+  <!-- =========================
+       SIDE / BOTTOM DETAILS
+       ========================= -->
+  <g filter="softGlow" opacity="0.9">
+    <!-- left side small bars -->
+    <path d="M55 520 h34 M55 540 h26 M55 560 h30" stroke="#6EFCFF" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
+    <path d="M486 520 h-34 M486 540 h-26 M486 560 h-30" stroke="#6EFCFF" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
+
+
+  </g>
+</svg>

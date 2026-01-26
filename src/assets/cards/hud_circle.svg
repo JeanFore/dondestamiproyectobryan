@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150" fill="none">
+  <defs>
+    <!-- Strong Neon Glow -->
+    <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="
+        0 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 1 0" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Centered Gauge Group -->
+  <g transform="translate(75, 75)">
+    <!-- Outer thick brackets -->
+    <!-- Left Bracket -->
+    <path d="M -40 -40 A 56 56 0 0 0 -40 40" fill="none" stroke="#00e5ff" stroke-width="4" stroke-linecap="square" filter="url(#neonGlow)"/>
+    <!-- Right Bracket -->
+    <path d="M 40 -40 A 56 56 0 0 1 40 40" fill="none" stroke="#00e5ff" stroke-width="4" stroke-linecap="square" filter="url(#neonGlow)"/>
+    
+    <!-- Inner thin ring (complete but faint) -->
+    <circle r="48" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.3"/>
+    
+    <!-- Tech Arc (Top) -->
+    <path d="M -35 -35 A 48 48 0 0 1 35 -35" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="2 4"/>
+
+    <!-- Tech Arc (Bottom - Added for symmetry in standalone) -->
+    <path d="M -35 35 A 48 48 0 0 0 35 35" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="2 4"/>
+    
+    <!-- Center blue bloom -->
+    <circle r="30" fill="#00e5ff" fill-opacity="0.15" filter="url(#neonGlow)"/>
+  </g>
+</svg>

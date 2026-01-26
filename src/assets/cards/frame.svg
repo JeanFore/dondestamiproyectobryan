@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="940" viewBox="0 0 600 940" preserveAspectRatio="none" fill="none">
+  <defs>
+    <!-- 1. NEON GLOW FILTERS -->
+    <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feColorMatrix in="blur" type="matrix" values="
+        0 0 0 0 0
+        0 1 0 0 0
+        0 0 1 0 0
+        0 0 0 1 0" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- 2. GRADIENTS -->
+    <!-- Frame Gradient (User's colors, fully opaque) -->
+    <linearGradient id="frameGrad" x1="0" y1="0" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#480053"/>
+      <stop offset="0.5" stop-color="#1814ef"/>
+      <stop offset="1" stop-color="#7c8000"/>
+    </linearGradient>
+
+    <!-- Background Gradient for Panel -->
+    <linearGradient id="panelFill" x1="0" y1="0" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#02101a" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ==========================================
+       LAYER 0: BACKGROUND CIRCUITS (Subtle)
+       ========================================== -->
+  <g id="BackgroundCircuits" opacity="0.4">
+    <!-- Resized/repeated patterns from circuits_pro -->
+    <path d="M 50 200 L 80 200 L 100 180 L 500 180 L 520 200 L 550 200" stroke="#00e5ff" stroke-width="2" fill="none"/>
+    <path d="M 50 800 L 80 800 L 100 820 L 500 820 L 520 800 L 550 800" stroke="#00e5ff" stroke-width="2" fill="none"/>
+    <rect x="50" y="200" width="500" height="600" fill="none" stroke="#00e5ff" stroke-width="0.5" stroke-dasharray="4 4" opacity="0.3"/>
+  </g>
+
+  <!-- ==========================================
+       LAYER 1: MAIN FRAME (Opaque Borders)
+       ========================================== -->
+  <!-- Outer Main Path -->
+  <path id="MainFrame"
+    d="M 50 60
+       L 100 60 L 120 40 L 480 40 L 500 60 L 550 60
+       Q 580 60 580 90
+       L 580 870
+       Q 580 900 550 900
+       L 500 900 L 480 920 L 120 920 L 100 900 L 50 900
+       Q 20 900 20 870
+       L 20 90
+       Q 20 60 50 60 Z"
+    fill="url(#panelFill)"
+    stroke="url(#frameGrad)"
+    stroke-width="6"
+    stroke-opacity="1"
+    stroke-linejoin="round"/>
+
+  <!-- Inner Detail Line (Solid, No Opacity) -->
+  <path id="InnerLine"
+    d="M 60 75
+       L 105 75 L 125 55 L 475 55 L 495 75 L 540 75
+       Q 560 75 560 95
+       L 560 865
+       Q 560 885 540 885
+       L 495 885 L 475 905 L 125 905 L 105 885 L 60 885
+       Q 40 885 40 865
+       L 40 95
+       Q 40 75 60 75 Z"
+    fill="none"
+    stroke="#00e5ff"
+    stroke-width="2"
+    stroke-opacity="1"/>
+
+  <!-- ==========================================
+       LAYER 2: HEADER HUD (High Fidelity)
+       ========================================== -->
+  <g id="HeaderHUD" transform="translate(0, 50)">
+    
+    <!-- Vertical Side Bars (Glowing) -->
+    <path d="M 30 0 L 30 140" stroke="#00e5ff" stroke-width="3" filter="url(#neonGlow)"/>
+    <path d="M 570 0 L 570 140" stroke="#00e5ff" stroke-width="3" filter="url(#neonGlow)"/>
+
+    <!-- Gauges Container -->
+    <g transform="translate(50, 20)">
+      
+      <!-- Left Gauge -->
+      <g transform="translate(140, 60)">
+        <!-- Brackets -->
+        <path d="M -45 -45 A 60 60 0 0 0 -45 45" stroke="#00e5ff" stroke-width="4" fill="none" filter="url(#neonGlow)"/>
+        <path d="M 45 -45 A 60 60 0 0 1 45 45" stroke="#00e5ff" stroke-width="4" fill="none" filter="url(#neonGlow)"/>
+        <!-- Inner Details -->
+        <circle r="50" stroke="#00e5ff" stroke-width="1" fill="none" opacity="0.5"/>
+        <path d="M -40 -40 A 50 50 0 0 1 40 -40" stroke="#00e5ff" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+        <!-- Bloom -->
+        <circle r="35" fill="#00e5ff" fill-opacity="0.2" filter="url(#neonGlow)"/>
+      </g>
+
+      <!-- Right Gauge -->
+      <g transform="translate(360, 60)">
+        <!-- Brackets -->
+        <path d="M -45 -45 A 60 60 0 0 0 -45 45" stroke="#00e5ff" stroke-width="4" fill="none" filter="url(#neonGlow)"/>
+        <path d="M 45 -45 A 60 60 0 0 1 45 45" stroke="#00e5ff" stroke-width="4" fill="none" filter="url(#neonGlow)"/>
+        <!-- Inner Details -->
+        <circle r="50" stroke="#00e5ff" stroke-width="1" fill="none" opacity="0.5"/>
+        <!-- Text -->
+        <text x="0" y="-10" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="14" fill="#d0f0ff" letter-spacing="1">XP FALTANTE</text>
+        <!-- Progress Bar -->
+        <rect x="-35" y="5" width="70" height="12" rx="2" stroke="#00e5ff" stroke-width="1" fill="none" opacity="0.6"/>
+        <rect x="-32" y="8" width="40" height="6" rx="1" fill="#00e5ff" filter="url(#neonGlow)"/>
+      </g>
+
+      <!-- Circuit Lines Connecting Gauges -->
+      <path d="M 90 60 L 60 60 L 50 50 L 20 50" stroke="#00e5ff" stroke-width="2" fill="none"/>
+      <path d="M 410 60 L 440 60 L 450 50 L 480 50" stroke="#00e5ff" stroke-width="2" fill="none"/>
+      
+      <circle cx="20" cy="50" r="3" fill="#00e5ff"/>
+      <circle cx="480" cy="50" r="3" fill="#00e5ff"/>
+    </g>
+  </g>
+
+</svg>
