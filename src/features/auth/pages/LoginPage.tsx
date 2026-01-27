@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { GoogleLogin } from '@react-oauth/google';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -34,6 +35,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const login = useAuth((s) => s.login);
+  const loginWithGoogle = useAuth((s) => s.loginWithGoogle);
   const status = useAuth((s) => s.status);
   const error = useAuth((s) => s.error);
   const token = useAuth((s) => s.token);
@@ -246,6 +248,31 @@ export default function LoginPage() {
                   )}
                 </button>
               </form>
+
+              <div className="relative flex py-2 items-center">
+                <div className="flex-grow border-t border-white/10"></div>
+                <span className="flex-shrink-0 mx-4 text-xs text-slate-500 uppercase tracking-widest">O continua con</span>
+                <div className="flex-grow border-t border-white/10"></div>
+              </div>
+
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={async (credentialResponse) => {
+                    if (credentialResponse.credential) {
+                      const ok = await loginWithGoogle(credentialResponse.credential);
+                      if (ok) {
+                        navigate(from, { replace: true });
+                      }
+                    }
+                  }}
+                  onError={() => {
+                    console.error('Login Failed');
+                  }}
+                  theme="filled_black"
+                  shape="pill"
+                  width="100%"
+                />
+              </div>
 
               <div className="mt-4 space-y-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">

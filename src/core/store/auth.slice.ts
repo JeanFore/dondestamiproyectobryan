@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { apiClient } from '@/core/api/client';
-import { fetchCurrentUser, loginRequest, logoutRequest } from '@/features/auth/services/auth.api';
+import { fetchCurrentUser, loginRequest, loginWithGoogleRequest, logoutRequest } from '@/features/auth/services/auth.api';
 import type { AuthUser } from '@/features/auth/types';
 import { parseExpiration } from '@/features/auth/utils/expiration';
 
@@ -15,6 +15,7 @@ type AuthState = {
   error: string | null;
   initialized: boolean;
   login: (username: string, password: string) => Promise<boolean>;
+  loginWithGoogle: (token: string) => Promise<boolean>;
   logout: (opts?: { callApi?: boolean }) => Promise<void>;
   hydrate: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -201,6 +202,27 @@ export const useAuth = create<AuthState>((set, get) => {
     }
   };
 
+  const loginWithGoogle: AuthState['loginWithGoogle'] = async (token) => {
+    set({ status: 'authenticating', error: null });
+    try {
+      const response = await loginWithGoogleRequest(token);
+      const expiresAt = response.expires_at;
+      setAuthHeader(response.token);
+      saveSession({ token: response.token, expiresAt, user: response.user });
+      set({
+        token: response.token,
+        user: response.user,
+        expiresAt,
+        status: 'authenticated',
+        initialized: true,
+      });
+      return true;
+    } catch (error) {
+      set({ error: getMessage(error), status: 'error', initialized: true });
+      return false;
+    }
+  };
+
   const refreshSession: AuthState['refreshSession'] = async () => {
     const { token, expiresAt } = get();
     if (!token || !expiresAt || isExpired(expiresAt)) {
@@ -224,6 +246,7 @@ export const useAuth = create<AuthState>((set, get) => {
     error: null,
     initialized: false,
     login,
+    loginWithGoogle,
     logout,
     hydrate,
     refreshSession,

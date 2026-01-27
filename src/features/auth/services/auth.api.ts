@@ -17,6 +17,14 @@ export async function loginRequest(payload: LoginPayload): Promise<AuthResponse>
   return data;
 }
 
+export async function loginWithGoogleRequest(token: string, user_agent?: string): Promise<AuthResponse> {
+  const { data } = await apiClient.post<AuthResponse>('/auth/google', {
+    token,
+    user_agent: resolveUserAgent(user_agent),
+  });
+  return data;
+}
+
 export async function fetchCurrentUser(): Promise<AuthUser> {
   const { data } = await apiClient.get<AuthUser | { user: AuthUser }>(endpoints.auth.me());
   if (typeof data === 'object' && data !== null && 'user' in data) {
