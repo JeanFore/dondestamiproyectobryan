@@ -16,6 +16,7 @@ import {
 
 import { useAuth } from '@/core/store/auth.slice';
 import { isExpirationValid, parseExpiration } from '@/features/auth/utils/expiration';
+import { SubscriptionPanel } from '../components/SubscriptionPanel';
 
 type LocationState = {
   from?: { pathname?: string };
@@ -100,58 +101,7 @@ export default function LoginPage() {
         </div>
 
         <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-slate-900/80 via-slate-900/60 to-slate-950/90 p-8 shadow-2xl shadow-black/40">
-            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_20%,rgba(56,189,248,0.08),transparent_35%),radial-gradient(circle_at_80%_0%,rgba(236,72,153,0.06),transparent_35%)]" />
-            <div className="relative flex flex-col gap-6">
-              <div className="inline-flex items-center gap-3 self-start rounded-full border border-white/10 bg-white/5 px-4 py-1 text-[11px] font-semibold uppercase tracking-[0.35em] text-sky-100">
-                <Sparkles className="h-4 w-4 text-sky-200" />
-                Acceso seguro
-              </div>
-              <div className="space-y-2">
-                <p className="text-sm uppercase tracking-[0.35em] text-slate-400">IBKR Quant Suite</p>
-                <h1 className="text-4xl font-semibold leading-tight text-white sm:text-5xl">
-                  Vuelve al panel con un login cuidado y persistente
-                </h1>
-                <p className="text-base text-slate-300">
-                  Guardamos tu token en local, validamos la vigencia y consultamos <code className="rounded-md bg-white/5 px-2 py-0.5 text-[12px]">/auth/me</code> antes de entrar.
-                </p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner shadow-black/30">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">
-                    <ShieldCheck className="h-4 w-4 text-sky-200" />
-                    Persistencia
-                  </div>
-                  <p className="mt-2 text-sm text-slate-200">
-                    Sesion guardada en localStorage con vencimiento y refresco via API.
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-inner shadow-black/30">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-slate-400">
-                    <Clock3 className="h-4 w-4 text-amber-200" />
-                    Expiracion
-                  </div>
-                  <p className="mt-2 text-sm text-slate-200">
-                    Si el token vence, te sacamos del tablero y pedimos un nuevo login.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-3 text-xs text-slate-300">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                  <BadgeCheck className="h-4 w-4 text-emerald-300" />
-                  Logout disponible en API
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                  <ShieldCheck className="h-4 w-4 text-sky-200" />
-                  Bearer en cada request
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                  <Sparkles className="h-4 w-4 text-fuchsia-200" />
-                  Estilo dark como el landing
-                </span>
-              </div>
-            </div>
-          </div>
+          <SubscriptionPanel />
 
           <div className="relative rounded-[32px] border border-white/10 bg-slate-950/70 p-8 shadow-2xl shadow-black/50 backdrop-blur-sm">
             <div className="absolute inset-0 pointer-events-none rounded-[32px] border border-white/5 bg-gradient-to-b from-white/5 via-slate-900/40 to-slate-950/80" />
