@@ -24,6 +24,7 @@ jobs:
       - name: Build and postprocess
         run: |
           npm run build
+          cp dist/index.html dist/404.html
         # Esto ya corre: next build && node postbuild.js
 
       - name: Show contents of /dist
